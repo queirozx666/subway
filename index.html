@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monte seu Lanche</title>
+    <!-- Fontes e Estilos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c; /* Cor de fundo escura */
+        }
+        .container-bg {
+            background-color: #2d3748; /* Cor do container ligeiramente mais clara */
+        }
+        .section-title {
+            color: #cbd5e0; /* Título da seção */
+        }
+        .option-card {
+            background-color: #4a5568;
+            transition: all 0.2s ease-in-out;
+        }
+        .option-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        input:checked + .option-card {
+            outline: 2px solid #667eea; /* Cor de destaque para o item selecionado */
+            outline-offset: 2px;
+        }
+        .radio-input, .checkbox-input {
+            appearance: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            z-index: 10;
+        }
+        .order-summary {
+            background-color: #2d3748;
+            color: #cbd5e0;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <!-- Container Principal do Construtor de Lanche -->
+    <div class="container-bg rounded-2xl shadow-2xl p-6 md:p-10 w-full max-w-4xl text-gray-200">
+        
+        <h1 class="text-3xl md:text-4xl font-bold text-center mb-8 text-white">Monte seu Lanche</h1>
+        
+        <!-- Modal de Confirmação -->
+        <div id="confirmation-modal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50 p-4">
+            <div class="bg-gray-800 rounded-xl p-8 max-w-sm w-full text-center shadow-lg">
+                <h2 class="text-2xl font-bold mb-4 text-green-400">Pedido Finalizado!</h2>
+                <p class="text-gray-300 mb-6">Seu lanche foi enviado para a cozinha virtual.</p>
+                <button id="close-modal-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-full transition duration-300">
+                    Fechar
+                </button>
+            </div>
+        </div>
+
+        <!-- Formulário de Montagem do Lanche -->
+        <form id="sandwich-form" class="space-y-8">
+            <!-- Seção: Escolha o Pão -->
+            <div>
+                <h2 class="section-title text-2xl font-semibold mb-4">1. Escolha o Pão</h2>
+                <div id="bread-options" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <!-- Opções de Pão -->
+                </div>
+            </div>
+
+            <!-- Seção: Escolha o Recheio -->
+            <div>
+                <h2 class="section-title text-2xl font-semibold mb-4">2. Escolha o Recheio Principal</h2>
+                <div id="filling-options" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <!-- Opções de Recheio -->
+                </div>
+            </div>
+
+            <!-- Seção: Escolha o Queijo -->
+            <div>
+                <h2 class="section-title text-2xl font-semibold mb-4">3. Escolha o Queijo</h2>
+                <div id="cheese-options" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <!-- Opções de Queijo -->
+                </div>
+            </div>
+
+            <!-- Seção: Adicione Vegetais (pode escolher mais de um) -->
+            <div>
+                <h2 class="section-title text-2xl font-semibold mb-4">4. Adicione os Vegetais</h2>
+                <div id="vegetable-options" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <!-- Opções de Vegetais -->
+                </div>
+            </div>
+
+            <!-- Seção: Adicione os Molhos (pode escolher mais de um) -->
+            <div>
+                <h2 class="section-title text-2xl font-semibold mb-4">5. Adicione os Molhos</h2>
+                <div id="sauce-options" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <!-- Opções de Molhos -->
+                </div>
+            </div>
+        </form>
+
+        <!-- Resumo do Pedido -->
+        <div class="order-summary p-6 rounded-2xl mt-8">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Resumo do Pedido</h2>
+            <div id="summary-list" class="space-y-2 text-gray-300">
+                <p>Selecione os ingredientes acima para ver seu pedido aqui.</p>
+            </div>
+            <div class="border-t border-gray-600 mt-4 pt-4 flex justify-between items-center text-xl font-bold text-white">
+                <span>Total:</span>
+                <span id="total-price">R$ 0,00</span>
+            </div>
+        </div>
+
+        <!-- Botão para Finalizar o Pedido -->
+        <div class="text-center mt-8">
+            <button id="submit-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full transition duration-300 transform hover:scale-105">
+                Finalizar Pedido
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Dados dos ingredientes e seus preços
+        const ingredientsData = {
+            bread: [
+                { name: 'Pão Italiano Branco', price: 6.00, img: 'https://placehold.co/100x100/6A5A4A/FFFFFF?text=Pão' },
+                { name: 'Pão 9 Grãos', price: 6.00, img: 'https://placehold.co/100x100/7E5F4D/FFFFFF?text=Grãos' },
+                { name: 'Pão Parmesão e Orégano', price: 6.50, img: 'https://placehold.co/100x100/987A64/FFFFFF?text=P+O' },
+                { name: 'Pão Integral', price: 6.00, img: 'https://placehold.co/100x100/A0886C/FFFFFF?text=Integral' },
+            ],
+            filling: [
+                { name: 'Frango Teriyaki', price: 10.00, img: 'https://placehold.co/100x100/964B00/FFFFFF?text=Frango' },
+                { name: 'Carne Defumada com Barbecue', price: 12.00, img: 'https://placehold.co/100x100/402923/FFFFFF?text=Carne' },
+                { name: 'Vegetariano (Legumes)', price: 9.00, img: 'https://placehold.co/100x100/4CAF50/FFFFFF?text=Veggie' },
+                { name: 'Presunto', price: 8.00, img: 'https://placehold.co/100x100/E9967A/FFFFFF?text=Presunto' },
+            ],
+            cheese: [
+                { name: 'Queijo Suíço', price: 3.00, img: 'https://placehold.co/100x100/FFD700/FFFFFF?text=Suíço' },
+                { name: 'Queijo Cheddar', price: 3.50, img: 'https://placehold.co/100x100/FF8C00/FFFFFF?text=Cheddar' },
+                { name: 'Queijo Prato', price: 3.00, img: 'https://placehold.co/100x100/F0E68C/FFFFFF?text=Prato' },
+            ],
+            vegetables: [
+                { name: 'Alface', price: 0.00, img: 'https://placehold.co/100x100/556B2F/FFFFFF?text=Alface' },
+                { name: 'Tomate', price: 0.00, img: 'https://placehold.co/100x100/FF6347/FFFFFF?text=Tomate' },
+                { name: 'Cebola Roxa', price: 0.00, img: 'https://placehold.co/100x100/8A2BE2/FFFFFF?text=Cebola' },
+                { name: 'Pimentão', price: 0.00, img: 'https://placehold.co/100x100/008000/FFFFFF?text=Pimentão' },
+                { name: 'Azeitona', price: 0.00, img: 'https://placehold.co/100x100/5A5A5A/FFFFFF?text=Azeitona' },
+                { name: 'Picles', price: 0.00, img: 'https://placehold.co/100x100/006400/FFFFFF?text=Picles' },
+            ],
+            sauces: [
+                { name: 'Maionese', price: 1.00, img: 'https://placehold.co/100x100/F5F5DC/000000?text=Maionese' },
+                { name: 'Mostarda', price: 1.00, img: 'https://placehold.co/100x100/FFD700/000000?text=Mostarda' },
+                { name: 'Molho Barbecue', price: 1.00, img: 'https://placehold.co/100x100/8B4513/FFFFFF?text=BBQ' },
+                { name: 'Creme de Queijo', price: 1.50, img: 'https://placehold.co/100x100/FFFACD/000000?text=Creme' },
+            ]
+        };
+
+        const form = document.getElementById('sandwich-form');
+        const summaryList = document.getElementById('summary-list');
+        const totalPriceEl = document.getElementById('total-price');
+        const submitBtn = document.getElementById('submit-btn');
+        const modal = document.getElementById('confirmation-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+
+        // Função para renderizar as opções na interface
+        function renderOptions() {
+            for (const category in ingredientsData) {
+                const container = document.getElementById(`${category}-options`);
+                if (container) {
+                    container.innerHTML = ingredientsData[category].map(item => {
+                        const isRadio = (category === 'bread' || category === 'filling' || category === 'cheese');
+                        const inputType = isRadio ? 'radio' : 'checkbox';
+                        const groupName = isRadio ? category : `${category}[]`;
+                        return `
+                            <div class="relative cursor-pointer">
+                                <input type="${inputType}" name="${groupName}" value="${item.name}" data-price="${item.price}" class="radio-input checkbox-input">
+                                <label class="option-card block rounded-xl p-4 text-center transition-all duration-300">
+                                    <img src="${item.img}" alt="${item.name}" class="w-16 h-16 mx-auto mb-2 rounded-full object-cover">
+                                    <p class="font-semibold text-sm md:text-base">${item.name}</p>
+                                    <p class="text-xs text-gray-400 mt-1">R$ ${item.price.toFixed(2)}</p>
+                                </label>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+
+        // Função para atualizar o resumo e o preço total
+        function updateSummaryAndTotal() {
+            let total = 0;
+            const selectedItems = [];
+
+            // Adiciona o preço base do lanche (pode ser o preço do pão + recheio)
+            // Aqui, o preço de cada item é somado diretamente.
+            
+            // Pega todos os itens selecionados do formulário
+            const selectedInputs = form.querySelectorAll('input:checked');
+            
+            if (selectedInputs.length === 0) {
+                summaryList.innerHTML = '<p>Selecione os ingredientes acima para ver seu pedido aqui.</p>';
+                totalPriceEl.textContent = 'R$ 0,00';
+                return;
+            }
+
+            selectedInputs.forEach(input => {
+                const name = input.value;
+                const price = parseFloat(input.dataset.price);
+                total += price;
+                
+                // Formata o item para exibição
+                const itemHtml = `<p class="flex justify-between items-center"><span>${name}</span><span class="text-sm text-gray-400">R$ ${price.toFixed(2)}</span></p>`;
+                selectedItems.push(itemHtml);
+            });
+
+            // Adiciona o custo do lanche (pão e recheio) como um único item no resumo se necessário
+            const breadInput = document.querySelector('input[name="bread"]:checked');
+            const fillingInput = document.querySelector('input[name="filling"]:checked');
+            
+            let finalSummaryHtml = selectedItems.join('');
+            
+            summaryList.innerHTML = finalSummaryHtml;
+            totalPriceEl.textContent = `R$ ${total.toFixed(2)}`;
+        }
+
+        // Adiciona event listeners para todos os inputs para atualizar em tempo real
+        form.addEventListener('change', updateSummaryAndTotal);
+
+        // Adiciona listener para o botão de finalizar
+        submitBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const selectedInputs = form.querySelectorAll('input:checked');
+            if (selectedInputs.length > 0) {
+                modal.classList.remove('hidden');
+            } else {
+                // Simula uma mensagem de erro sem usar alert()
+                const errorMessage = document.createElement('div');
+                errorMessage.textContent = "Por favor, selecione pelo menos um ingrediente.";
+                errorMessage.className = "bg-red-500 text-white text-center p-3 rounded-lg mt-4 animate-pulse";
+                form.appendChild(errorMessage);
+                setTimeout(() => errorMessage.remove(), 3000);
+            }
+        });
+
+        // Adiciona listener para fechar o modal
+        closeModalBtn.addEventListener('click', () => {
+            modal.classList.add('hidden');
+        });
+
+        // Inicializa a interface quando a página é carregada
+        window.onload = function() {
+            renderOptions();
+            updateSummaryAndTotal(); // Garante que o resumo inicial seja mostrado
+        };
+
+    </script>
+</body>
+</html>
